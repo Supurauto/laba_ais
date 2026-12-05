@@ -8,7 +8,9 @@ from fastapi import FastAPI, HTTPException, Query, Depends, Header
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 from json_logging import configure_json_logging
+from tracing import configure_tracing, trace_http
 
+tracer = configure_tracing("catalog")
 configure_json_logging("catalog")
 
 logger = logging.getLogger("uvicorn.error")
@@ -139,3 +141,5 @@ async def update_product(product_id: int, product: ProductInput):
 async def delete_product(product_id: int):
     products.remove(get_product(product_id))
     return {"message": "Книга удалена"}
+
+app = trace_http(app, tracer)

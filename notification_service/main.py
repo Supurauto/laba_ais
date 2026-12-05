@@ -3,6 +3,9 @@ import threading
 
 from shared import ORDERS_TOPIC, consume, database
 from json_logging import configure_json_logging
+from tracing import configure_tracing
+
+tracer = configure_tracing("notification")
 configure_json_logging("notification")
 
 logging.basicConfig(
@@ -31,6 +34,11 @@ def handle_order_event(event):
 
     if event_type not in ("OrderPaid", "OrderCancelled"):
         return
+    send_notification(event)
+
+@tracer.start_as_current_span("send_notification")
+def send_notification(event):
+    event_type = event["eventType"]
 
     with database(DATABASE_PATH) as connection:
         row = connection.execute(

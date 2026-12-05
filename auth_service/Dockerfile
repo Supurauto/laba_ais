@@ -6,7 +6,7 @@ COPY auth_service/requirements.txt .
 
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY auth_service/main.py json_logging.py ./
+COPY auth_service/main.py json_logging.py tracing.py ./
 
 EXPOSE 8000
 

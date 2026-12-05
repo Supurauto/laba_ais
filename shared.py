@@ -6,7 +6,8 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from confluent_kafka import Consumer, Producer
-
+from opentelemetry import propagate, trace
+from opentelemetry.trace import SpanKind
 
 logger = logging.getLogger("shared")
 
@@ -43,6 +44,9 @@ def publish(topic, event):
     def on_delivery(error, message):
         delivery_results.append(error)
 
+    trace_headers = {}
+    propagate.inject(trace_headers)
+
     producer.produce(
         topic=topic,
         key=event["orderId"].encode("utf-8"),
@@ -50,6 +54,7 @@ def publish(topic, event):
             event,
             ensure_ascii=False,
         ).encode("utf-8"),
+        headers=trace_headers,
         on_delivery=on_delivery,
     )
 
@@ -101,14 +106,26 @@ def consume(topic, group_id, handler, stop_event):
 
                 event = json.loads(message.value())
 
-                logger.info(
-                    "Kafka: получено %s, orderId=%s, group=%s",
-                    event["eventType"],
-                    event["orderId"],
-                    group_id,
-                )
+                trace_headers = {
+                    key: value.decode("utf-8")
+                    for key, value in (message.headers() or [])
+                    if key in ("traceparent", "tracestate") and value
+                }
+                parent_context = propagate.extract(trace_headers)
+                kafka_tracer = trace.get_tracer(__name__)
 
-                handler(event)
+                with kafka_tracer.start_as_current_span(
+                    f"consume {topic}",
+                    context=parent_context,
+                    kind=SpanKind.CONSUMER,
+                ):
+                    logger.info(
+                        "Kafka: получено %s, orderId=%s, group=%s",
+                        event["eventType"],
+                        event["orderId"],
+                        group_id,
+                    )
+                    handler(event)
 
                 consumer.commit(
                     message=message,

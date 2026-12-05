@@ -11,6 +11,9 @@ from shared import (
     publish,
 )
 from json_logging import configure_json_logging
+from tracing import configure_tracing
+
+tracer = configure_tracing("payment")
 configure_json_logging("payment")
 
 logging.basicConfig(
@@ -25,6 +28,12 @@ stop_event = threading.Event()
 def handle_order_event(event):
     if event["eventType"] != "OrderCreated":
         return
+
+    process_payment(event)
+
+@tracer.start_as_current_span("process_payment")
+def process_payment(event):
+    payload = event["payload"]
 
     payload = event["payload"]
 

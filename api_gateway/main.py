@@ -9,8 +9,11 @@ import jwt
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
 from json_logging import configure_json_logging
+from opentelemetry import propagate
+from tracing import configure_tracing, trace_http
 
 configure_json_logging("api-gateway")
+tracer = configure_tracing("api-gateway")
 
 SECRET_KEY = os.environ["JWT_SECRET"]
 
@@ -287,8 +290,9 @@ async def proxy(request: Request, path: str):
         forwarded_headers["X-User-Id"] = request.state.user_id
         forwarded_headers["X-User-Role"] = request.state.role
 
+    propagate.inject(forwarded_headers)
     forwarded_headers["Accept-Encoding"] = "identity"
-
+    
     try:
         upstream = await request.app.state.client.request(
             method=request.method,
@@ -339,3 +343,5 @@ async def proxy(request: Request, path: str):
         status_code=upstream.status_code,
         headers=response_headers,
     )
+
+app = trace_http(app, tracer)

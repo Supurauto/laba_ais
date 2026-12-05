@@ -6,6 +6,9 @@ from fastapi import FastAPI
 
 from shared import ORDERS_TOPIC, consume, database
 from json_logging import configure_json_logging
+from tracing import configure_tracing
+
+tracer = configure_tracing("analytics")
 configure_json_logging("analytics")
 
 logging.basicConfig(

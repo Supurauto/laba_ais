@@ -2,6 +2,10 @@
 import logging
 from datetime import datetime, timezone
 
+try:
+    from opentelemetry import trace
+except ImportError:
+    trace = None
 
 class JsonFormatter(logging.Formatter):
     def __init__(self, service_name):
@@ -17,7 +21,13 @@ class JsonFormatter(logging.Formatter):
             "level": record.levelname,
             "message": record.getMessage(),
         }
+        entry["trace_id"] = None
 
+        if trace is not None:
+            context = trace.get_current_span().get_span_context()
+            if context.is_valid:
+                entry["trace_id"] = format(context.trace_id, "032x")
+        
         if record.exc_info:
             entry["exception"] = self.formatException(record.exc_info)
 

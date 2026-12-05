@@ -4,3 +4,5 @@ confluent-kafka==2.6.1
 grpcio==1.76.0
 grpcio-tools==1.76.0
 pybreaker==1.2.0
+opentelemetry-sdk==1.39.1
+opentelemetry-exporter-otlp-proto-http==1.39.1

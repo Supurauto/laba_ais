@@ -20,7 +20,11 @@ from shared import (
     publish,
 )
 from json_logging import configure_json_logging
+from tracing import configure_tracing, trace_http
+from opentelemetry import propagate
+
 configure_json_logging("order")
+tracer = configure_tracing("order")
 
 logging.basicConfig(
     level=logging.INFO,
@@ -83,6 +87,15 @@ def initialize_databases():
             )
             """
         )
+
+        columns = {
+                row["name"]
+                for row in connection.execute("PRAGMA table_info(events)")
+            }
+        if "trace_context" not in columns:
+                connection.execute(
+                    "ALTER TABLE events ADD COLUMN trace_context TEXT"
+                )
 
     with database(READ_DB) as connection:
         connection.execute(
@@ -254,13 +267,16 @@ def append_event(
             "version": version + 1,
         }
 
+        trace_headers = {}
+        propagate.inject(trace_headers)
+        
         connection.execute(
             """
             INSERT INTO events (
                 eventId, orderId, eventType,
-                payload, timestamp, version
+                payload, timestamp, version, trace_context
             )
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
             (
                 event["eventId"],
@@ -269,6 +285,7 @@ def append_event(
                 json.dumps(payload, ensure_ascii=False),
                 event["timestamp"],
                 event["version"],
+                json.dumps(trace_headers),
             ),
         )
 
@@ -311,7 +328,14 @@ def relay_events():
                     break
 
                 event = row_to_event(row)
-                publish(ORDERS_TOPIC, event)
+                trace_headers = json.loads(row["trace_context"] or "{}")
+                parent_context = propagate.extract(trace_headers)
+
+                with tracer.start_as_current_span(
+                    "publish_order_event",
+                    context=parent_context,
+                ):
+                    publish(ORDERS_TOPIC, event)
 
                 with database(EVENT_DB) as connection:
                     connection.execute(
@@ -457,6 +481,7 @@ app = FastAPI(
 
 
 @app.post("/orders", status_code=201, tags=["Commands"])
+@tracer.start_as_current_span("create_order")
 def create_order(
     data: CreateOrderInput,
     x_user_role: str | None = Header(default=None),
@@ -566,3 +591,5 @@ def check_payment_endpoint(
         amount=data.amount,
         simulate_failure=data.simulate_failure,
     )
+
+app = trace_http(app, tracer)

@@ -1,13 +1,18 @@
 import logging
 import os
 from pathlib import Path
+from wsgiref import headers
+from xmlrpc import client
 import httpx
 from ariadne import QueryType, load_schema_from_path, make_executable_schema
 from ariadne.asgi import GraphQL
 from ariadne.explorer import ExplorerPlayground
 from graphql import GraphQLError
 from json_logging import configure_json_logging
+from tracing import configure_tracing, trace_http
+from opentelemetry import propagate
 
+tracer = configure_tracing("graphql")
 configure_json_logging("graphql")
 
 logger = logging.getLogger("uvicorn.error")
@@ -20,7 +25,9 @@ async def context_value(request, data):
 
 async def get_json(client, url, params, service):
     try:
-        response = await client.get(url, params=params)
+        headers = {}
+        propagate.inject(headers)
+        response = await client.get(url, params=params, headers=headers)
         response.raise_for_status()
         return response.json()
     except (httpx.HTTPError, ValueError) as error:
@@ -65,3 +72,5 @@ async def resolve_orders_by_user_id(_, info, userId):
 schema = make_executable_schema(load_schema_from_path(str(Path(__file__).with_name("schema.graphql"))), query)	
 app = GraphQL(schema, context_value=context_value, introspection=True,
               explorer=ExplorerPlayground(), debug=False)
+
+app = trace_http(app, tracer)

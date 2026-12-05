@@ -12,7 +12,9 @@ from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, EmailStr, Field
 from json_logging import configure_json_logging
+from tracing import configure_tracing, trace_http
 
+tracer = configure_tracing("auth")
 configure_json_logging("auth")
 
 SECRET_KEY = os.environ["JWT_SECRET"]
@@ -193,3 +195,5 @@ def me(
 @app.get("/api/auth/health", include_in_schema=False)
 def health():
     return {"status": "ok"}
+
+app = trace_http(app, tracer)
