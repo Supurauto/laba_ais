@@ -7,6 +7,9 @@ import requests
 from fastapi import FastAPI, HTTPException, Query, Depends, Header
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
+from json_logging import configure_json_logging
+
+configure_json_logging("catalog")
 
 logger = logging.getLogger("uvicorn.error")
 instance_id = os.getenv("INSTANCE_NAME", "catalog-local")

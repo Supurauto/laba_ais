@@ -6,6 +6,9 @@ from ariadne import QueryType, load_schema_from_path, make_executable_schema
 from ariadne.asgi import GraphQL
 from ariadne.explorer import ExplorerPlayground
 from graphql import GraphQLError
+from json_logging import configure_json_logging
+
+configure_json_logging("graphql")
 
 logger = logging.getLogger("uvicorn.error")
 ORDER_URL = os.getenv("ORDER_URL", "http://order:8000").rstrip("/")

@@ -11,7 +11,9 @@
       retries: 5
 
   catalog-1:
-    build: ./catalog_service
+    build:
+      context: .
+      dockerfile: catalog_service/Dockerfile
     container_name: catalog-1
     environment:
       INSTANCE_NAME: catalog-1
@@ -24,7 +26,9 @@
       - catalog_data:/data
 
   catalog-2:
-    build: ./catalog_service
+    build:
+      context: .
+      dockerfile: catalog_service/Dockerfile
     container_name: catalog-2
     environment:
       INSTANCE_NAME: catalog-2
@@ -37,7 +41,9 @@
       - catalog_data:/data
 
   auth:
-    build: ./auth_service
+    build:
+      context: .
+      dockerfile: auth_service/Dockerfile
     container_name: auth
     environment:
       PORT: 8000
@@ -170,7 +176,9 @@
         condition: service_completed_successfully
 
   graphql:
-    build: ./graphql_gateway
+    build:
+      context: .
+      dockerfile: graphql_gateway/Dockerfile
     container_name: graphql
     environment:
       ORDER_URL: http://order:8000
@@ -191,7 +199,9 @@
       - catalog-2
 
   api-gateway:
-    build: ./api_gateway
+    build:
+      context: .
+      dockerfile: api_gateway/Dockerfile
     environment:
       JWT_SECRET: ${JWT_SECRET:?Укажите JWT_SECRET в .env}
     depends_on:
@@ -201,6 +211,21 @@
       - graphql
       - catalog-1
       - catalog-2
+
+  loki:
+    image: grafana/loki:2.9.10
+    volumes:
+      - loki_data:/loki
+
+  promtail:
+    image: grafana/promtail:2.9.10
+    command: -config.file=/etc/promtail/config.yml
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./observability/promtail.yml:/etc/promtail/config.yml:ro
+      - promtail_positions:/positions
+    depends_on:
+      - loki
 volumes:
   order_data:
   kafka_data:
@@ -208,4 +233,6 @@ volumes:
   analytics_data:
   auth_data:
   catalog_data:
+  loki_data:
+  promtail_positions:
 

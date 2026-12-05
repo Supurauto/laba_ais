@@ -2,7 +2,8 @@
 import threading
 
 from shared import ORDERS_TOPIC, consume, database
-
+from json_logging import configure_json_logging
+configure_json_logging("notification")
 
 logging.basicConfig(
     level=logging.INFO,

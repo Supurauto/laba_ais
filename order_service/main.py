@@ -19,7 +19,8 @@ from shared import (
     database,
     publish,
 )
-
+from json_logging import configure_json_logging
+configure_json_logging("order")
 
 logging.basicConfig(
     level=logging.INFO,

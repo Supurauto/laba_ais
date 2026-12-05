@@ -13,7 +13,7 @@ RUN python -m grpc_tools.protoc \
     --grpc_python_out=. \
     ./proto/payment.proto
 
-COPY shared.py .
+COPY shared.py json_logging.py ./
 COPY order_service/main.py .
 COPY order_service/payment_client.py .
 

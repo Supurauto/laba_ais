@@ -5,7 +5,7 @@ WORKDIR /app
 COPY analytics_service/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY shared.py .
+COPY shared.py json_logging.py ./
 COPY analytics_service/main.py .
 
 ENV PYTHONUNBUFFERED=1

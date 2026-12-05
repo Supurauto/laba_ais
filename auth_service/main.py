@@ -11,7 +11,9 @@ from argon2.exceptions import InvalidHashError, VerificationError
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, EmailStr, Field
+from json_logging import configure_json_logging
 
+configure_json_logging("auth")
 
 SECRET_KEY = os.environ["JWT_SECRET"]
 ALGORITHM = "HS256"

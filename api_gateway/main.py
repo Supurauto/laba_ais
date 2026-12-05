@@ -8,7 +8,9 @@ import httpx
 import jwt
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, Response
+from json_logging import configure_json_logging
 
+configure_json_logging("api-gateway")
 
 SECRET_KEY = os.environ["JWT_SECRET"]
 

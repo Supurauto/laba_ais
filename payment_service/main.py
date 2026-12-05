@@ -10,7 +10,8 @@ from shared import (
     consume,
     publish,
 )
-
+from json_logging import configure_json_logging
+configure_json_logging("payment")
 
 logging.basicConfig(
     level=logging.INFO,
@@ -37,6 +38,7 @@ def handle_order_event(event):
     order_id = event["orderId"]
 
     if payload.get("simulatePaymentFailure", False):
+        logger.error("Учебный отказ оплаты: orderId=%s", order_id)
         event_type = "PaymentFailed"
         result_payload = {
             "reason": "Учебная имитация отказа оплаты",

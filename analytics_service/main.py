@@ -5,7 +5,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from shared import ORDERS_TOPIC, consume, database
-
+from json_logging import configure_json_logging
+configure_json_logging("analytics")
 
 logging.basicConfig(
     level=logging.INFO,
