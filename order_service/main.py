@@ -22,10 +22,17 @@ from shared import (
 from json_logging import configure_json_logging
 from tracing import configure_tracing, trace_http
 from opentelemetry import propagate
+from metrics import observe_metrics
+from prometheus_client import Counter
 
 configure_json_logging("order")
 tracer = configure_tracing("order")
 
+ORDER_COUNTERS = {
+    "OrderCreated": Counter("orders_created_total", "Orders created"),
+    "OrderPaid": Counter("orders_paid_total", "Orders paid"),
+    "OrderCancelled": Counter("orders_cancelled_total", "Orders cancelled"),
+}
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [Order] %(message)s",
@@ -291,6 +298,7 @@ def append_event(
 
         new_state = apply_event(state, event)
 
+    ORDER_COUNTERS[event_type].inc()
     logger.info(
         "Сохранено %s: orderId=%s, status=%s, version=%s",
         event_type,
@@ -593,3 +601,4 @@ def check_payment_endpoint(
     )
 
 app = trace_http(app, tracer)
+app = observe_metrics(app)

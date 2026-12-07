@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse, Response
 from json_logging import configure_json_logging
 from opentelemetry import propagate
 from tracing import configure_tracing, trace_http
+from metrics import observe_metrics
 
 configure_json_logging("api-gateway")
 tracer = configure_tracing("api-gateway")
@@ -345,3 +346,4 @@ async def proxy(request: Request, path: str):
     )
 
 app = trace_http(app, tracer)
+app = observe_metrics(app)

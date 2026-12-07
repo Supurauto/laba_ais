@@ -233,6 +233,27 @@
       COLLECTOR_OTLP_ENABLED: "true"
     ports:
       - "127.0.0.1:16686:16686"
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./observability/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+
+  grafana:
+    image: grafana/grafana:11.6.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./observability/grafana/datasources.yml:/etc/grafana/provisioning/datasources/bookstore.yml:ro
+    depends_on:
+      - prometheus
+      - loki
+      - jaeger
+
 volumes:
   order_data:
   kafka_data:
@@ -242,4 +263,6 @@ volumes:
   catalog_data:
   loki_data:
   promtail_positions:
+  prometheus_data:
+  grafana_data:
 

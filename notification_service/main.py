@@ -4,6 +4,7 @@ import threading
 from shared import ORDERS_TOPIC, consume, database
 from json_logging import configure_json_logging
 from tracing import configure_tracing
+from prometheus_client import start_http_server
 
 tracer = configure_tracing("notification")
 configure_json_logging("notification")
@@ -78,6 +79,7 @@ def send_notification(event):
 
 
 if __name__ == "__main__":
+    start_http_server(8000)
     initialize_database()
 
     try:

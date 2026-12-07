@@ -9,6 +9,7 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, Field
 from json_logging import configure_json_logging
 from tracing import configure_tracing, trace_http
+from metrics import observe_metrics
 
 tracer = configure_tracing("catalog")
 configure_json_logging("catalog")
@@ -143,3 +144,4 @@ async def delete_product(product_id: int):
     return {"message": "Книга удалена"}
 
 app = trace_http(app, tracer)
+app = observe_metrics(app)

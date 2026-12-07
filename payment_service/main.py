@@ -2,6 +2,7 @@
 import threading
 from datetime import datetime, timezone
 from uuid import NAMESPACE_URL, uuid5
+from prometheus_client import start_http_server
 
 from grpc_server import start_grpc_server
 from shared import (
@@ -88,6 +89,7 @@ def process_payment(event):
 
 
 if __name__ == "__main__":
+    start_http_server(8000)
     grpc_server = start_grpc_server()
 
     try:

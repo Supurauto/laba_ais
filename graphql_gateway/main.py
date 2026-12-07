@@ -11,6 +11,7 @@ from graphql import GraphQLError
 from json_logging import configure_json_logging
 from tracing import configure_tracing, trace_http
 from opentelemetry import propagate
+from metrics import observe_metrics
 
 tracer = configure_tracing("graphql")
 configure_json_logging("graphql")
@@ -74,3 +75,4 @@ app = GraphQL(schema, context_value=context_value, introspection=True,
               explorer=ExplorerPlayground(), debug=False)
 
 app = trace_http(app, tracer)
+app = observe_metrics(app)

@@ -13,6 +13,7 @@ from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, EmailStr, Field
 from json_logging import configure_json_logging
 from tracing import configure_tracing, trace_http
+from metrics import observe_metrics
 
 tracer = configure_tracing("auth")
 configure_json_logging("auth")
@@ -197,3 +198,4 @@ def health():
     return {"status": "ok"}
 
 app = trace_http(app, tracer)
+app = observe_metrics(app)

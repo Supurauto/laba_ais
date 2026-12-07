@@ -1,0 +1,35 @@
+global:
+  scrape_interval: 5s
+
+scrape_configs:
+  - job_name: api-gateway
+    static_configs:
+      - targets: ["api-gateway:8000"]
+
+  - job_name: auth
+    static_configs:
+      - targets: ["auth:8000"]
+
+  - job_name: catalog
+    static_configs:
+      - targets: ["catalog-1:8000", "catalog-2:8000"]
+
+  - job_name: order
+    static_configs:
+      - targets: ["order:8000"]
+
+  - job_name: analytics
+    static_configs:
+      - targets: ["analytics:8000"]
+
+  - job_name: graphql
+    static_configs:
+      - targets: ["graphql:8000"]
+
+  - job_name: payment
+    static_configs:
+      - targets: ["payment:8000"]
+
+  - job_name: notification
+    static_configs:
+      - targets: ["notification:8000"]

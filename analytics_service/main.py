@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from shared import ORDERS_TOPIC, consume, database
 from json_logging import configure_json_logging
 from tracing import configure_tracing
+from metrics import observe_metrics
 
 tracer = configure_tracing("analytics")
 configure_json_logging("analytics")
@@ -177,3 +178,5 @@ def get_summary():
             else 0
         ),
     }
+
+app = observe_metrics(app)
