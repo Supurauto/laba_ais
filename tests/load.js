@@ -33,9 +33,10 @@ function passed(response, expected, step) {
 }
 
 export function setup() {
+  const runId = Date.now();
   const credentials = {
-    email: `k6-${Date.now()}@example.com`,
-    password: `Lab9-${Date.now()}-test`,
+    email: `k6-${runId}@example.com`,
+    password: `Lab9-${runId}-test`,
   };
 
   const response = http.post(
@@ -71,8 +72,9 @@ export default function (data) {
     if (!passed(catalog, 200, "catalog")) return;
 
     const book = catalog.json("products.0");
-    if (!check(book, { "catalog: product found": (p) => Boolean(p && p.id) }))
+    if (!check(book, { "catalog: product found": (p) => Boolean(p && p.id) })) {
       return;
+    }
 
     const order = http.post(
       `${base}/orders`,
@@ -85,7 +87,10 @@ export default function (data) {
       }),
       { headers },
     );
-    if (passed(order, 201, "order")) ordersCreated.add(1);
+
+    if (passed(order, 201, "order")) {
+      ordersCreated.add(1);
+    }
   } finally {
     sleep(2);
   }
