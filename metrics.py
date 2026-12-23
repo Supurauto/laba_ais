@@ -28,9 +28,10 @@ ERRORS = Counter(
 
 def observe_metrics(app):
     async def wrapped(scope, receive, send):
+        # Проверяем, является ли запрос HTTP-запросом. Если нет, просто передаем управление дальше.
         if scope["type"] != "http":
             return await app(scope, receive, send)
-
+        # Проверяем, является ли путь запроса "/metrics". Если да, возвращаем метрики Prometheus.
         if scope["path"] == "/metrics":
             await send({
                 "type": "http.response.start",
@@ -57,10 +58,11 @@ def observe_metrics(app):
 
         try:
             await app(scope, receive, capture_status)
+        # Определяем маршрут и обновляем имя спана, если маршрут доступен.
         finally:
             route = scope.get("route")
             endpoint = getattr(route, "path", "unmatched")
-
+            # Увеличиваем счетчики и наблюдаем длительность запроса
             HTTP_REQUESTS.labels(method, endpoint, str(status)).inc()
             HTTP_DURATION.labels(method, endpoint).observe(
                 perf_counter() - started

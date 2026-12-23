@@ -14,9 +14,10 @@ from shared import (
 from json_logging import configure_json_logging
 from tracing import configure_tracing
 
+# Настраиваем трассировку и логирование
 tracer = configure_tracing("payment")
 configure_json_logging("payment")
-
+# Настраиваем логирование с указанием уровня INFO и формата сообщений
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [Payment] %(message)s",
@@ -31,7 +32,7 @@ def handle_order_event(event):
         return
 
     process_payment(event)
-
+# Создаем спан для трассировки обработки события оплаты
 @tracer.start_as_current_span("process_payment")
 def process_payment(event):
     payload = event["payload"]

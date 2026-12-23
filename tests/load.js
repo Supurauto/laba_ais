@@ -8,10 +8,11 @@ const jsonHeaders = { "Content-Type": "application/json" };
 const limited = new Counter("responses_429");
 const ordersCreated = new Counter("orders_created");
 
+// настройка сценариев нагрузки
 export const options = {
   scenarios: {
     shopping: {
-      executor: "ramping-vus",
+      executor: "ramping-vus", // сценарий с постепенным увеличением нагрузки
       startVUs: 20,
       stages: [
         { duration: "30s", target: 20 },
@@ -38,7 +39,7 @@ export function setup() {
     email: `k6-${runId}@example.com`,
     password: `Lab9-${runId}-test`,
   };
-
+  // регистрация нового пользователя
   const response = http.post(
     `${base}/api/auth/register`,
     JSON.stringify(credentials),
@@ -54,18 +55,20 @@ export function setup() {
 
 export default function (data) {
   try {
+    // авторизация пользователя и получение JWT
     const login = http.post(
       `${base}/api/auth/login`,
       JSON.stringify(data.credentials),
       { headers: jsonHeaders },
     );
     if (!passed(login, 200, "login")) return;
-
+    
     const headers = {
       ...jsonHeaders,
       Authorization: `Bearer ${login.json("access_token")}`,
     };
-
+    
+    // получение товара из каталога
     const catalog = http.get(`${base}/api/catalog/products?limit=1`, {
       headers,
     });
@@ -76,6 +79,7 @@ export default function (data) {
       return;
     }
 
+    // создание заказа
     const order = http.post(
       `${base}/orders`,
       JSON.stringify({

@@ -5,8 +5,9 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from opentelemetry.trace import SpanKind
 
-
+# Функция настройки трассировки для приложения (OpenTelemetry)
 def configure_tracing(service_name):
+    # Настраиваем трассировку с указанием имени сервиса
     provider = TracerProvider(
         resource=Resource.create({"service.name": service_name})
     )
@@ -21,6 +22,7 @@ def configure_tracing(service_name):
 
 def trace_http(app, tracer):
     async def wrapped(scope, receive, send):
+        # Проверяем, является ли запрос HTTP-запросом. Если нет, просто передаем управление дальше.
         if scope["type"] != "http":
             return await app(scope, receive, send)
 
@@ -28,9 +30,11 @@ def trace_http(app, tracer):
             key.decode("latin-1"): value.decode("latin-1")
             for key, value in scope["headers"]
         }
+        # Извлекаем контекст родительского спана из заголовков запроса.
         parent_context = propagate.extract(headers)
         method = scope["method"]
 
+        # Создаем новый спан для текущего HTTP-запроса и берем код ответа 
         with tracer.start_as_current_span(
             method,
             context=parent_context,
@@ -46,6 +50,7 @@ def trace_http(app, tracer):
 
             try:
                 await app(scope, receive, send_with_status)
+            # Определяем маршрут и обновляем имя спана, если маршрут доступен.
             finally:
                 route = scope.get("route")
                 if route is not None:

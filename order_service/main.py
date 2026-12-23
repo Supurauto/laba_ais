@@ -25,9 +25,11 @@ from opentelemetry import propagate
 from metrics import observe_metrics
 from prometheus_client import Counter
 
+# Настраиваем JSON-логирование и трассировку для сервиса Order
 configure_json_logging("order")
 tracer = configure_tracing("order")
 
+# Настраиваем счетчики метрик для событий заказов
 ORDER_COUNTERS = {
     "OrderCreated": Counter("orders_created_total", "Orders created"),
     "OrderPaid": Counter("orders_paid_total", "Orders paid"),
@@ -274,6 +276,7 @@ def append_event(
             "version": version + 1,
         }
 
+        # Записываем контекст спана в заголовки трассировки
         trace_headers = {}
         propagate.inject(trace_headers)
         
@@ -335,14 +338,17 @@ def relay_events():
                 if stop_event.is_set():
                     break
 
+                # Извлекаем событие и заголовки трассировки из строки базы данных
                 event = row_to_event(row)
+                # Извлекаем заголовки трассировки из контекста события
                 trace_headers = json.loads(row["trace_context"] or "{}")
                 parent_context = propagate.extract(trace_headers)
-
+                # Создаем новый спан для публикации события в Kafka и логируем информацию о событии
                 with tracer.start_as_current_span(
                     "publish_order_event",
                     context=parent_context,
                 ):
+                    # Публикуем событие в Kafka с заголовками трассировки
                     publish(ORDERS_TOPIC, event)
 
                 with database(EVENT_DB) as connection:
@@ -489,6 +495,7 @@ app = FastAPI(
 
 
 @app.post("/orders", status_code=201, tags=["Commands"])
+# Создаем спан для трассировки создания заказа
 @tracer.start_as_current_span("create_order")
 def create_order(
     data: CreateOrderInput,
@@ -600,5 +607,6 @@ def check_payment_endpoint(
         simulate_failure=data.simulate_failure,
     )
 
+# Настраиваем middleware для трассировки HTTP-запросов и сбора метрик
 app = trace_http(app, tracer)
 app = observe_metrics(app)

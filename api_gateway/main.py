@@ -13,7 +13,9 @@ from opentelemetry import propagate
 from tracing import configure_tracing, trace_http
 from metrics import observe_metrics
 
+# Настраиваем JSON-логирование для приложения
 configure_json_logging("api-gateway")
+# Настраиваем трассировку с указанием имени сервиса
 tracer = configure_tracing("api-gateway")
 
 SECRET_KEY = os.environ["JWT_SECRET"]
@@ -345,5 +347,5 @@ async def proxy(request: Request, path: str):
         headers=response_headers,
     )
 
-app = trace_http(app, tracer)
+app = trace_http(app, tracer) # Оборачиваем приложение в middleware для трассировки HTTP-запросов
 app = observe_metrics(app)

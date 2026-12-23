@@ -9,6 +9,7 @@ from confluent_kafka import Consumer, Producer
 from opentelemetry import propagate, trace
 from opentelemetry.trace import SpanKind
 
+# Настраиваем логирование
 logger = logging.getLogger("shared")
 
 KAFKA_ADDRESS = os.getenv("KAFKA_ADDRESS", "kafka:9092")
@@ -44,6 +45,7 @@ def publish(topic, event):
     def on_delivery(error, message):
         delivery_results.append(error)
 
+    # Словарь для заголовков трассировки и сохранение спана в текущем контексте OpenTelemetry
     trace_headers = {}
     propagate.inject(trace_headers)
 
@@ -54,6 +56,7 @@ def publish(topic, event):
             event,
             ensure_ascii=False,
         ).encode("utf-8"),
+        # Передаем заголовки трассировки в Kafka
         headers=trace_headers,
         on_delivery=on_delivery,
     )
@@ -105,15 +108,17 @@ def consume(topic, group_id, handler, stop_event):
                     raise RuntimeError(str(message.error()))
 
                 event = json.loads(message.value())
-
+                # Извлекаем заголовки трассировки из сообщения Kafka
                 trace_headers = {
                     key: value.decode("utf-8")
                     for key, value in (message.headers() or [])
                     if key in ("traceparent", "tracestate") and value
                 }
+                # Извлекаем контекст родительского спана из заголовков трассировки
                 parent_context = propagate.extract(trace_headers)
                 kafka_tracer = trace.get_tracer(__name__)
 
+                # Создаем новый спан для обработки события Kafka и логируем информацию о событии
                 with kafka_tracer.start_as_current_span(
                     f"consume {topic}",
                     context=parent_context,

@@ -10,10 +10,11 @@ clients:
 
 scrape_configs:
   - job_name: docker
+    # Обнаружение контейнера ч/з докер
     docker_sd_configs:
       - host: unix:///var/run/docker.sock
         refresh_interval: 5s
-
+    # Перенос меток из контейнера в локи
     relabel_configs:
       - source_labels: [__meta_docker_container_name]
         regex: '/(.*)'

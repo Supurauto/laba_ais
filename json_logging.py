@@ -10,7 +10,7 @@ except ImportError:
 class JsonFormatter(logging.Formatter):
     def __init__(self, service_name):
         super().__init__()
-        self.service_name = service_name
+        self.service_name = service_name # Сохранили название сервиса, который формирует логи
 
     def format(self, record):
         entry = {
@@ -22,8 +22,9 @@ class JsonFormatter(logging.Formatter):
             "message": record.getMessage(),
         }
         entry["trace_id"] = None
-
+        # Проверяем, доступен ли OpenTelemetry.
         if trace is not None:
+            # Получаем контекст текущего спана.
             context = trace.get_current_span().get_span_context()
             if context.is_valid:
                 entry["trace_id"] = format(context.trace_id, "032x")
@@ -33,7 +34,7 @@ class JsonFormatter(logging.Formatter):
 
         return json.dumps(entry, ensure_ascii=False)
 
-
+# Функция настройки JSON-логирования для приложения
 def configure_json_logging(service_name):
     handler = logging.StreamHandler()
     handler.setFormatter(JsonFormatter(service_name))
