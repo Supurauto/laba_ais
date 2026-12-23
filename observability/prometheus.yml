@@ -1,6 +1,6 @@
 global:
   scrape_interval: 5s
-# Список сервисов, которые Prometheus будет мониторить 
+
 scrape_configs:
   - job_name: api-gateway
     static_configs:
@@ -33,3 +33,7 @@ scrape_configs:
   - job_name: notification
     static_configs:
       - targets: ["notification:8000"]
+
+  - job_name: subscription
+    static_configs:
+      - targets: ["subscription:8000"]

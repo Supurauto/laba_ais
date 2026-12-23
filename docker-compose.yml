@@ -1,4 +1,4 @@
-﻿services:
+services:
   consul:
     image: hashicorp/consul:1.20
     container_name: consul
@@ -158,6 +158,14 @@
 
         /opt/kafka/bin/kafka-topics.sh \
           --bootstrap-server kafka:9092 \
+          --create \
+          --if-not-exists \
+          --topic subscription-events \
+          --partitions 1 \
+          --replication-factor 1
+
+        /opt/kafka/bin/kafka-topics.sh \
+          --bootstrap-server kafka:9092 \
           --list
 
   kafka-ui:
@@ -234,6 +242,28 @@
         - python
         - -c
         - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/metrics', timeout=2).close()"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  subscription:
+    build:
+      context: .
+      dockerfile: subscription_service/Dockerfile
+    environment:
+      KAFKA_ADDRESS: kafka:9092
+    volumes:
+      - subscription_data:/data
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health', timeout=2).close()"
       interval: 10s
       timeout: 3s
       retries: 5
@@ -362,4 +392,4 @@ volumes:
   prometheus_data:
   grafana_data:
   postgres_data:
-
+  subscription_data:

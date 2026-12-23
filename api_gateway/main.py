@@ -1,4 +1,4 @@
-﻿import asyncio
+import asyncio
 import math
 import os
 import time
@@ -13,9 +13,7 @@ from opentelemetry import propagate
 from tracing import configure_tracing, trace_http
 from metrics import observe_metrics
 
-# Настраиваем JSON-логирование для приложения
 configure_json_logging("api-gateway")
-# Настраиваем трассировку с указанием имени сервиса
 tracer = configure_tracing("api-gateway")
 
 SECRET_KEY = os.environ["JWT_SECRET"]
@@ -214,6 +212,9 @@ def choose_backend(path):
     if path.startswith("/api/catalog/"):
         return "http://nginx:8080"
 
+    if path == "/api/subscriptions" or path.startswith("/api/subscriptions/"):
+        return "http://subscription:8000"
+
     if (
         path == "/orders"
         or path.startswith("/orders/")
@@ -347,5 +348,5 @@ async def proxy(request: Request, path: str):
         headers=response_headers,
     )
 
-app = trace_http(app, tracer) # Оборачиваем приложение в middleware для трассировки HTTP-запросов
+app = trace_http(app, tracer)
 app = observe_metrics(app)
