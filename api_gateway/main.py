@@ -212,6 +212,9 @@ def choose_backend(path):
     if path.startswith("/api/catalog/"):
         return "http://nginx:8080"
 
+    if path.startswith("/api/deliveries/"):
+        return "http://delivery:8000"
+
     if path == "/api/subscriptions" or path.startswith("/api/subscriptions/"):
         return "http://subscription:8000"
 

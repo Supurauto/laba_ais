@@ -1,4 +1,4 @@
-﻿import json
+import json
 import logging
 import threading
 from contextlib import asynccontextmanager
@@ -25,11 +25,9 @@ from opentelemetry import propagate
 from metrics import observe_metrics
 from prometheus_client import Counter
 
-# Настраиваем JSON-логирование и трассировку для сервиса Order
 configure_json_logging("order")
 tracer = configure_tracing("order")
 
-# Настраиваем счетчики метрик для событий заказов
 ORDER_COUNTERS = {
     "OrderCreated": Counter("orders_created_total", "Orders created"),
     "OrderPaid": Counter("orders_paid_total", "Orders paid"),
@@ -106,6 +104,15 @@ def initialize_databases():
                     "ALTER TABLE events ADD COLUMN trace_context TEXT"
                 )
 
+        connection.execute("""
+            CREATE TABLE IF NOT EXISTS subscription_orders (
+                subscription_id TEXT NOT NULL,
+                cycle_id TEXT NOT NULL,
+                order_id TEXT NOT NULL UNIQUE,
+                PRIMARY KEY (subscription_id, cycle_id)
+            )
+        """)
+
     with database(READ_DB) as connection:
         connection.execute(
             """
@@ -172,6 +179,9 @@ def apply_event(state, event):
             "createdAt": event["timestamp"],
             "autoPay": payload.get("autoPay", True),
         }
+        if "subscriptionId" in payload:
+            state["subscriptionId"] = payload["subscriptionId"]
+            state["cycleId"] = payload["cycleId"]
 
     else:
         if state is None:
@@ -211,9 +221,19 @@ def append_event(
     payload,
     expected_version=None,
     from_payment=False,
+    subscription_cycle=None,
 ):
     with database(EVENT_DB) as connection:
         connection.execute("BEGIN IMMEDIATE")
+
+        if subscription_cycle is not None:
+            result = connection.execute("""
+                INSERT INTO subscription_orders (subscription_id, cycle_id, order_id)
+                VALUES (?, ?, ?)
+                ON CONFLICT(subscription_id, cycle_id) DO NOTHING
+            """, (*subscription_cycle, order_id))
+            if not result.rowcount:
+                return None
 
         events = load_events(connection, order_id)
         state = rehydrate(events)
@@ -276,7 +296,6 @@ def append_event(
             "version": version + 1,
         }
 
-        # Записываем контекст спана в заголовки трассировки
         trace_headers = {}
         propagate.inject(trace_headers)
         
@@ -338,17 +357,14 @@ def relay_events():
                 if stop_event.is_set():
                     break
 
-                # Извлекаем событие и заголовки трассировки из строки базы данных
                 event = row_to_event(row)
-                # Извлекаем заголовки трассировки из контекста события
                 trace_headers = json.loads(row["trace_context"] or "{}")
                 parent_context = propagate.extract(trace_headers)
-                # Создаем новый спан для публикации события в Kafka и логируем информацию о событии
+
                 with tracer.start_as_current_span(
                     "publish_order_event",
                     context=parent_context,
                 ):
-                    # Публикуем событие в Kafka с заголовками трассировки
                     publish(ORDERS_TOPIC, event)
 
                 with database(EVENT_DB) as connection:
@@ -437,6 +453,28 @@ def handle_payment_result(event):
         )
 
 
+@tracer.start_as_current_span("create_subscription_order")
+def handle_subscription_cycle(event):
+    if event["eventType"] != "SubscriptionCycleDue":
+        return
+
+    data = event["payload"]
+    payload = CreateOrderInput(
+        userId=data["userId"],
+        items=[OrderItem(productId=data["productId"], quantity=data["quantity"])],
+        totalAmount=data["totalAmount"],
+        simulatePaymentFailure=data.get("simulatePaymentFailure", False),
+    ).model_dump()
+    payload["subscriptionId"] = data["subscriptionId"]
+    payload["cycleId"] = data["cycleId"]
+    append_event(
+        order_id=event["orderId"],
+        event_type="OrderCreated",
+        payload=payload,
+        subscription_cycle=(data["subscriptionId"], data["cycleId"]),
+    )
+
+
 @asynccontextmanager
 async def lifespan(app):
     initialize_databases()
@@ -444,6 +482,16 @@ async def lifespan(app):
     log_payment_client_settings()
 
     workers = [
+        threading.Thread(
+            target=consume,
+            args=(
+                "subscription-events",
+                "order-subscription-cycles",
+                handle_subscription_cycle,
+                stop_event,
+            ),
+            daemon=True,
+        ),
         threading.Thread(
             target=relay_events,
             daemon=True,
@@ -495,7 +543,6 @@ app = FastAPI(
 
 
 @app.post("/orders", status_code=201, tags=["Commands"])
-# Создаем спан для трассировки создания заказа
 @tracer.start_as_current_span("create_order")
 def create_order(
     data: CreateOrderInput,
@@ -607,6 +654,5 @@ def check_payment_endpoint(
         simulate_failure=data.simulate_failure,
     )
 
-# Настраиваем middleware для трассировки HTTP-запросов и сбора метрик
 app = trace_http(app, tracer)
 app = observe_metrics(app)
