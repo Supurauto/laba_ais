@@ -367,7 +367,7 @@ services:
       - loki_data:/loki
 
   promtail:
-    image: grafana/promtail:2.9.10
+    image: grafana/promtail:3.6.4
     command: -config.file=/etc/promtail/config.yml
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
