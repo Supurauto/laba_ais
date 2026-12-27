@@ -8,7 +8,7 @@ Invoke-RestMethod "$base/api/auth/register" -Method Post -ContentType 'applicati
 $login = Invoke-RestMethod "$base/api/auth/login" -Method Post -ContentType 'application/json' -Body $credentials
 $headers = @{ Authorization = "Bearer $($login.access_token)" }
 
-$body = @{ productId = 1; quantity = 1; intervalDays = 30 } | ConvertTo-Json
+$body = @{ quantity = 2; intervalDays = 30 } | ConvertTo-Json
 $subscription = Invoke-RestMethod "$base/api/subscriptions" -Method Post -Headers $headers -ContentType 'application/json' -Body $body
 $id = $subscription.id
 
@@ -25,6 +25,11 @@ try {
     if ($published.Count -ne 1 -or $published[0].event.eventType -ne 'SubscriptionCycleDue') {
         throw 'Expected one published SubscriptionCycleDue event'
     }
+    $items = @($published[0].event.payload.items)
+    if ($items.Count -ne 2 -or $items[0].productId -eq $items[1].productId) {
+        throw 'Expected two distinct books in the surprise cycle'
+    }
+    Write-Host "Surprise books: $($items.productId -join ', ')"
     Write-Host "Kafka event: $($published[0].event.eventId)"
     Write-Host "Order ID: $($published[0].event.orderId)"
 } finally {

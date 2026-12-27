@@ -1,4 +1,5 @@
-param([switch]$PaymentFailure)
+param([switch]$PaymentFailure, [switch]$TwoCycles)
+if ($PaymentFailure -and $TwoCycles) { throw 'Use -TwoCycles with the success scenario' }
 
 $ErrorActionPreference = 'Stop'
 $base = 'http://127.0.0.1'
@@ -28,12 +29,12 @@ function Get-WhenReady($Path, [scriptblock]$Ready) {
 }
 
 $body = @{
-    productId = 1
-    quantity = 1
+    quantity = 2
     intervalDays = 30
-    simulatePaymentFailure = [bool]$PaymentFailure
 } | ConvertTo-Json
-$subscription = Invoke-RestMethod "$base/api/subscriptions" -Method Post -Headers $headers -ContentType 'application/json' -Body $body
+$createUri = "$base/api/subscriptions"
+if ($PaymentFailure) { $createUri += '?simulatePaymentFailure=true' }
+$subscription = Invoke-RestMethod $createUri -Method Post -Headers $headers -ContentType 'application/json' -Body $body
 $subscriptionId = $subscription.id
 
 try {
@@ -46,7 +47,11 @@ try {
     }
     $cycle = @($cycles | Where-Object { $_.published })[0]
     $orderId = $cycle.event.orderId
-    Write-Host "[2/4] Published cycle with order $orderId"
+    $books = @($cycle.event.payload.items | ForEach-Object { $_.productId })
+    if ($books.Count -ne 2 -or $books[0] -eq $books[1]) {
+        throw 'Expected two distinct books in the surprise cycle'
+    }
+    Write-Host "[2/4] Published cycle with order $orderId. Books: $($books -join ', ')"
 
     $expected = if ($PaymentFailure) { 'CANCELLED' } else { 'CONFIRMED' }
     $order = Get-WhenReady "/orders/$orderId" {
@@ -55,6 +60,12 @@ try {
     }
     if ($order.status -ne $expected -or $order.subscriptionId -ne $subscriptionId) {
         throw "Unexpected order outcome: $($order.status)"
+    }
+    if (Compare-Object @($books | Sort-Object) @($order.items.productId | Sort-Object)) {
+        throw 'Order items do not match the published selection'
+    }
+    if ($order.totalAmount -ne $cycle.event.payload.totalAmount) {
+        throw 'Order amount does not match the published amount'
     }
     Write-Host "[3/4] Order $orderId $expected"
 
@@ -74,6 +85,32 @@ try {
             $data.status -eq 'CREATED' -and $data.trackingNumber
         }
         Write-Host "[4/4] Delivery created: $($delivery.trackingNumber)"
+    }
+
+    if ($TwoCycles) {
+        # Advance only the test subscription. Ordinary requests cannot force a cycle.
+        $advance = "import sqlite3,sys; from datetime import datetime,timezone; db=sqlite3.connect('/data/subscriptions.db'); db.execute('UPDATE subscriptions SET next_order_at = ? WHERE id = ?', (datetime.now(timezone.utc).isoformat(),sys.argv[1])); db.commit()"
+        docker compose exec -T subscription python -c $advance $subscriptionId
+        if ($LASTEXITCODE -ne 0) { throw 'Could not advance the test subscription' }
+
+        $cycles = Get-WhenReady "/api/subscriptions/$subscriptionId/cycles" {
+            param($data)
+            @($data | Where-Object { $_.published }).Count -ge 2
+        }
+        $second = @($cycles | Where-Object { $_.published })[1].event
+        $secondBooks = @($second.payload.items | ForEach-Object { $_.productId })
+        if ($second.payload.subscriptionId -ne $subscriptionId -or
+            $second.payload.cycleId -eq $cycle.event.payload.cycleId -or
+            $second.orderId -eq $orderId -or
+            $secondBooks.Count -ne 2 -or $secondBooks[0] -eq $secondBooks[1] -or
+            @($secondBooks | Where-Object { $_ -in $books }).Count -gt 0) {
+            throw 'The second cycle did not receive a different selection (requires at least four books in Catalog)'
+        }
+        Get-WhenReady "/api/deliveries/$($second.orderId)" {
+            param($data)
+            $data.status -eq 'CREATED'
+        } | Out-Null
+        Write-Host "Second cycle $($second.payload.cycleId). Books: $($secondBooks -join ', '). Delivery created."
     }
 } finally {
     Invoke-RestMethod "$base/api/subscriptions/$subscriptionId/cancel" -Method Post -Headers $headers | Out-Null

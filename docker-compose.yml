@@ -275,6 +275,7 @@ services:
       dockerfile: subscription_service/Dockerfile
     environment:
       KAFKA_ADDRESS: kafka:9092
+      SUBSCRIPTION_TEST_MODE: ${SUBSCRIPTION_TEST_MODE:-false}
     volumes:
       - subscription_data:/data
     depends_on:

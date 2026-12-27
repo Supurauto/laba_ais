@@ -1,4 +1,4 @@
-import json
+﻿import json
 import logging
 import threading
 from contextlib import asynccontextmanager
@@ -459,9 +459,13 @@ def handle_subscription_cycle(event):
         return
 
     data = event["payload"]
+    items = data.get("items")
+    if items is None:
+        # Messages already in Kafka may still use the single-book format.
+        items = [{"productId": data["productId"], "quantity": data["quantity"]}]
     payload = CreateOrderInput(
         userId=data["userId"],
-        items=[OrderItem(productId=data["productId"], quantity=data["quantity"])],
+        items=[OrderItem(productId=item["productId"], quantity=item["quantity"]) for item in items],
         totalAmount=data["totalAmount"],
         simulatePaymentFailure=data.get("simulatePaymentFailure", False),
     ).model_dump()

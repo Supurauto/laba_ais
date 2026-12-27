@@ -1,0 +1,173 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1270" viewBox="0 0 1760 1270">
+<defs><marker id="http" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#486888"/></marker><marker id="kafka" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#98601A"/></marker><marker id="rpc" markerWidth="8" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L8 4 L0 8 Z" fill="#326E62"/></marker></defs>
+<rect width="1760" height="1270" fill="white"/>
+<text x="36" y="47" text-anchor="start" font-family="DejaVu Sans" font-size="34" font-weight="700" fill="#182D44">Интернет-магазин товаров по подписке</text>
+<text x="37" y="76" text-anchor="start" font-family="DejaVu Sans" font-size="19" font-weight="400" fill="#425972">C4 Level 2 · Контейнеры</text>
+<rect x="23" y="180" width="1714" height="1064" rx="12" fill="#FFFFFF" stroke="#8A9DB1" stroke-width="1.5" stroke-dasharray="8 6"/>
+<text x="49" y="203" text-anchor="start" font-family="DejaVu Sans" font-size="16" font-weight="700" fill="#425972">Граница системы · Docker Compose</text>
+<rect x="39" y="1021" width="1682" height="207" rx="12" fill="#F7FAFD" stroke="#C5D3E1" stroke-width="1.5"/>
+<text x="64" y="1048" text-anchor="start" font-family="DejaVu Sans" font-size="17" font-weight="700" fill="#182D44">Мониторинг, логирование и трассировка</text>
+<polyline points="570,158 570,169 826,169 826,225" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="1190,158 1190,169 934,169 934,225" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="880,288 880,320" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="1025,350 1080,350 1080,255 1025,255" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="1025,239 1578,239 1578,476" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="328,476 328,389 650,389 650,255 720,255" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="781,384 781,416 156,416 156,476" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="821,384 821,430 393,430 393,476" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="860,384 860,444 630,444 630,476" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="899,384 899,444 867,444 867,476" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="938,384 938,430 1104,430 1104,476" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="978,384 978,416 1341,416 1341,476" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="1330,580 1330,608 680,608 680,580" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="1386,580 1386,618 1529,618 1529,580" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="1624,580 1624,655" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)" stroke-dasharray="6 4"/>
+<polyline points="370,580 370,681" fill="none" stroke="#98601A" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#kafka)"/>
+<polyline points="590,681 590,580" fill="none" stroke="#98601A" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#kafka)"/>
+<polyline points="639,580 639,681" fill="none" stroke="#98601A" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#kafka)"/>
+<polyline points="842,681 842,580" fill="none" stroke="#98601A" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#kafka)"/>
+<polyline points="1085,681 1085,580" fill="none" stroke="#98601A" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#kafka)"/>
+<polyline points="584,784 584,886" fill="none" stroke="#98601A" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#kafka)"/>
+<polyline points="654,886 654,784" fill="none" stroke="#98601A" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#kafka)"/>
+<polyline points="925,784 925,886" fill="none" stroke="#98601A" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#kafka)"/>
+<polyline points="1315,746 1230,746" fill="none" stroke="#98601A" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#kafka)" stroke-dasharray="6 4"/>
+<polyline points="1315,847 1257,847 1257,775 1230,775" fill="none" stroke="#98601A" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#kafka)" stroke-dasharray="6 4"/>
+<polyline points="537,580 537,599 280,599 280,921 464,921" fill="none" stroke="#326E62" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#rpc)" stroke-dasharray="6 4"/>
+<polyline points="340,1100 300,1100" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="300,1167 340,1167" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="530,1167 603,1167" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="300,1086 300,1064 932,1064 932,1084" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="1370,1142 1196,1142 1196,1076 435,1076 435,1081" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="1370,1153 1144,1153 1144,1106 1050,1106" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<polyline points="1370,1172 818,1172" fill="none" stroke="#486888" stroke-width="1.65" stroke-linejoin="round" marker-end="url(#http)"/>
+<rect x="411" y="96" width="318" height="62" rx="10" fill="#1A426A" stroke="#1A426A" stroke-width="1.5"/>
+<text x="570.0" y="123.76" text-anchor="middle" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#FFFFFF">Покупатель</text>
+<text x="570.0" y="141.76" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#FFFFFF">Оформляет подписку, проверяет доставку</text>
+<rect x="1031" y="96" width="318" height="62" rx="10" fill="#1A426A" stroke="#1A426A" stroke-width="1.5"/>
+<text x="1190.0" y="123.76" text-anchor="middle" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#FFFFFF">Администратор</text>
+<text x="1190.0" y="141.76" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#FFFFFF">Управляет ассортиментом и ценами</text>
+<rect x="720" y="225" width="305" height="63" rx="10" fill="#EAF2FE" stroke="#7295C2" stroke-width="1.5"/>
+<text x="872.5" y="254.9" text-anchor="middle" font-family="DejaVu Sans" font-size="20" font-weight="700" fill="#182D44">Nginx</text>
+<text x="872.5" y="270.9" text-anchor="middle" font-family="DejaVu Sans" font-size="11" font-weight="400" fill="#182D44">HTTP :80 — вход · :8080 — балансировка Catalog</text>
+<rect x="720" y="320" width="305" height="64" rx="10" fill="#EAF2FE" stroke="#7295C2" stroke-width="1.5"/>
+<text x="872.5" y="349.4" text-anchor="middle" font-family="DejaVu Sans" font-size="20" font-weight="700" fill="#182D44">API Gateway</text>
+<text x="872.5" y="367.4" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#182D44">FastAPI · маршруты, JWT, роли, лимиты</text>
+<rect x="852.5" y="297" width="55" height="18" rx="3" fill="#FFFFFF"/>
+<text x="880" y="310" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#486888">HTTP</text>
+<rect x="1067.0" y="288" width="126" height="18" rx="3" fill="#FFFFFF"/>
+<text x="1130" y="301" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#486888">Каталог · :8080</text>
+<rect x="1155.5" y="219" width="231" height="18" rx="3" fill="#FFFFFF"/>
+<text x="1271" y="232" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#486888">REST → балансировка реплик</text>
+<rect x="328.5" y="368" width="277" height="18" rx="3" fill="#FFFFFF"/>
+<text x="467" y="381" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#486888">Subscription запрашивает книги · REST</text>
+<rect x="47" y="476" width="218" height="104" rx="10" fill="#EAF2FE" stroke="#7295C2" stroke-width="1.5"/>
+<text x="156.0" y="516.76" text-anchor="middle" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#182D44">Auth</text>
+<text x="156.0" y="533.76" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">FastAPI · регистрация и JWT</text>
+<text x="156.0" y="550.76" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">SQLite: auth.db</text>
+<rect x="284" y="476" width="218" height="104" rx="10" fill="#DCEBFF" stroke="#447ABF" stroke-width="1.5"/>
+<text x="393.0" y="516.76" text-anchor="middle" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#182D44">Subscription</text>
+<text x="393.0" y="533.76" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">FastAPI · расписание и подбор книг</text>
+<text x="393.0" y="550.76" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">SQLite: subscriptions.db</text>
+<rect x="521" y="476" width="218" height="104" rx="10" fill="#EAF2FE" stroke="#7295C2" stroke-width="1.5"/>
+<text x="630.0" y="516.76" text-anchor="middle" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#182D44">Order</text>
+<text x="630.0" y="533.76" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">FastAPI · Saga, CQRS, события</text>
+<text x="630.0" y="550.76" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">SQLite: events.db, order_read.db</text>
+<rect x="758" y="476" width="218" height="104" rx="10" fill="#DCEBFF" stroke="#447ABF" stroke-width="1.5"/>
+<text x="867.0" y="516.76" text-anchor="middle" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#182D44">Delivery</text>
+<text x="867.0" y="533.76" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">FastAPI · доставка после оплаты</text>
+<text x="867.0" y="550.76" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">SQLite: delivery.db</text>
+<rect x="995" y="476" width="218" height="104" rx="10" fill="#EAF2FE" stroke="#7295C2" stroke-width="1.5"/>
+<text x="1104.0" y="516.76" text-anchor="middle" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#182D44">Analytics</text>
+<text x="1104.0" y="533.76" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">FastAPI · статистика заказов</text>
+<text x="1104.0" y="550.76" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">SQLite: analytics.db</text>
+<rect x="1232" y="476" width="218" height="104" rx="10" fill="#EAF2FE" stroke="#7295C2" stroke-width="1.5"/>
+<text x="1341.0" y="516.76" text-anchor="middle" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#182D44">GraphQL</text>
+<text x="1341.0" y="533.76" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">Ariadne · заказы и книги</text>
+<text x="1341.0" y="550.76" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">Читает Order и catalog-1</text>
+<rect x="1469" y="476" width="218" height="104" rx="10" fill="#EAF2FE" stroke="#7295C2" stroke-width="1.5"/>
+<text x="1578.0" y="516.76" text-anchor="middle" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#182D44">Catalog × 2</text>
+<text x="1578.0" y="533.76" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">FastAPI · catalog-1, catalog-2</text>
+<text x="1578.0" y="550.76" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">Книги хранятся в памяти</text>
+<rect x="917.5" y="590" width="155" height="18" rx="3" fill="#FFFFFF"/>
+<text x="995" y="603" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#486888">GraphQL → Order · REST</text>
+<rect x="1392.0" y="600" width="132" height="17" rx="3" fill="#FFFFFF"/>
+<text x="1458" y="612" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#486888">REST к catalog-1</text>
+<rect x="1477.0" y="620" width="150" height="18" rx="3" fill="#FFFFFF"/>
+<text x="1552" y="633" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#486888">Регистрация реплик</text>
+<rect x="1483" y="655" width="218" height="65" rx="10" fill="#FFF2D8" stroke="#B28B4F" stroke-width="1.5"/>
+<text x="1592.0" y="685.08" text-anchor="middle" font-family="DejaVu Sans" font-size="19" font-weight="700" fill="#182D44">Consul</text>
+<text x="1592.0" y="702.08" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">:8500 · реестр копий каталога</text>
+<rect x="60" y="700" width="194" height="88" rx="10" fill="#FFF2D8" stroke="#B28B4F" stroke-width="1.5"/>
+<text x="157.0" y="732.44" text-anchor="middle" font-family="DejaVu Sans" font-size="17" font-weight="700" fill="#182D44">PostgreSQL 16</text>
+<text x="157.0" y="749.44" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">bookstore · postgres_data</text>
+<text x="157.0" y="766.44" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">Инфраструктурная БД</text>
+<rect x="320" y="681" width="910" height="103" rx="10" fill="#FFF2D8" stroke="#B28B4F" stroke-width="1.5"/>
+<text x="775.0" y="710.4" text-anchor="middle" font-family="DejaVu Sans" font-size="20" font-weight="700" fill="#182D44">Kafka · :9092</text>
+<text x="775.0" y="729.4" text-anchor="middle" font-family="DejaVu Sans" font-size="14" font-weight="400" fill="#182D44">subscription-events  ·  наступление цикла подписки</text>
+<text x="775.0" y="748.4" text-anchor="middle" font-family="DejaVu Sans" font-size="14" font-weight="400" fill="#182D44">orders-events  ·  события заказа</text>
+<text x="775.0" y="767.4" text-anchor="middle" font-family="DejaVu Sans" font-size="14" font-weight="400" fill="#182D44">payment-results  ·  результат оплаты</text>
+<rect x="322.5" y="641" width="123" height="18" rx="3" fill="#FFFFFF"/>
+<text x="384" y="654" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#98601A">Публикует цикл</text>
+<rect x="437.0" y="615" width="174" height="18" rx="3" fill="#FFFFFF"/>
+<text x="524" y="628" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#98601A">Читает цикл и результат</text>
+<rect x="640.0" y="645" width="126" height="18" rx="3" fill="#FFFFFF"/>
+<text x="703" y="658" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#98601A">Публикует заказ</text>
+<rect x="821.5" y="616" width="121" height="18" rx="3" fill="#FFFFFF"/>
+<text x="882" y="629" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#98601A">Читает события</text>
+<rect x="1073.5" y="640" width="121" height="18" rx="3" fill="#FFFFFF"/>
+<text x="1134" y="653" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#98601A">Читает события</text>
+<rect x="464.5" y="817" width="109" height="18" rx="3" fill="#FFFFFF"/>
+<text x="519" y="830" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#98601A">Читает заказ</text>
+<rect x="645.0" y="844" width="162" height="18" rx="3" fill="#FFFFFF"/>
+<text x="726" y="857" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#98601A">Отправляет результат</text>
+<rect x="929.5" y="822" width="117" height="18" rx="3" fill="#FFFFFF"/>
+<text x="988" y="835" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#98601A">Читает события</text>
+<rect x="307.0" y="901" width="126" height="18" rx="3" fill="#FFFFFF"/>
+<text x="370" y="914" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#326E62">gRPC · :50051</text>
+<rect x="464" y="886" width="270" height="72" rx="10" fill="#EAF2FE" stroke="#7295C2" stroke-width="1.5"/>
+<text x="599.0" y="910.08" text-anchor="middle" font-family="DejaVu Sans" font-size="19" font-weight="700" fill="#182D44">Payment</text>
+<text x="599.0" y="928.08" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#182D44">Python · оплата и результат в Kafka</text>
+<text x="599.0" y="946.08" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#182D44">gRPC-проверка через Circuit Breaker</text>
+<rect x="798" y="886" width="254" height="72" rx="10" fill="#EAF2FE" stroke="#7295C2" stroke-width="1.5"/>
+<text x="925.0" y="910.08" text-anchor="middle" font-family="DejaVu Sans" font-size="19" font-weight="700" fill="#182D44">Notification</text>
+<text x="925.0" y="928.08" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#182D44">Python · уведомления</text>
+<text x="925.0" y="946.08" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#182D44">SQLite: notifications.db</text>
+<rect x="1315" y="716" width="151" height="62" rx="10" fill="#FFF2D8" stroke="#B28B4F" stroke-width="1.5"/>
+<text x="1390.5" y="743.76" text-anchor="middle" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#182D44">kafka-init</text>
+<text x="1390.5" y="761.76" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#182D44">Создаёт топики</text>
+<rect x="1315" y="817" width="202" height="62" rx="10" fill="#FFF2D8" stroke="#B28B4F" stroke-width="1.5"/>
+<text x="1416.0" y="845.26" text-anchor="middle" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#182D44">Kafka UI</text>
+<text x="1416.0" y="862.26" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">:18081 · просмотр сообщений</text>
+<text x="65" y="994" text-anchor="start" font-family="DejaVu Sans" font-size="14" font-weight="400" fill="#486888">Синие стрелки — HTTP / REST / GraphQL</text>
+<text x="492" y="994" text-anchor="start" font-family="DejaVu Sans" font-size="14" font-weight="400" fill="#98601A">Охристые стрелки — Kafka</text>
+<text x="831" y="994" text-anchor="start" font-family="DejaVu Sans" font-size="14" font-weight="400" fill="#326E62">Зелёный пунктир — gRPC</text>
+<text x="1145" y="994" text-anchor="start" font-family="DejaVu Sans" font-size="14" font-weight="400" fill="#425972">SQLite — файлы в томах сервисов</text>
+<rect x="64" y="1083" width="236" height="107" rx="10" fill="#F1F5F9" stroke="#8A9DB1" stroke-width="1.5"/>
+<text x="182.0" y="1132.94" text-anchor="middle" font-family="DejaVu Sans" font-size="17" font-weight="700" fill="#182D44">Сервисы / Docker</text>
+<text x="182.0" y="1150.94" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#182D44">/metrics · JSON-логи · спаны</text>
+<rect x="340" y="1081" width="190" height="49" rx="10" fill="#F1F5F9" stroke="#8A9DB1" stroke-width="1.5"/>
+<text x="435.0" y="1102.12" text-anchor="middle" font-family="DejaVu Sans" font-size="16" font-weight="700" fill="#182D44">Prometheus</text>
+<text x="435.0" y="1119.12" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">:9090 · метрики</text>
+<rect x="340" y="1139" width="190" height="51" rx="10" fill="#F1F5F9" stroke="#8A9DB1" stroke-width="1.5"/>
+<text x="435.0" y="1161.12" text-anchor="middle" font-family="DejaVu Sans" font-size="16" font-weight="700" fill="#182D44">Promtail</text>
+<text x="435.0" y="1178.12" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">Читает логи Docker</text>
+<rect x="603" y="1139" width="215" height="51" rx="10" fill="#F1F5F9" stroke="#8A9DB1" stroke-width="1.5"/>
+<text x="710.5" y="1161.12" text-anchor="middle" font-family="DejaVu Sans" font-size="16" font-weight="700" fill="#182D44">Loki</text>
+<text x="710.5" y="1178.12" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">:3100 · хранение логов</text>
+<rect x="824" y="1084" width="226" height="49" rx="10" fill="#F1F5F9" stroke="#8A9DB1" stroke-width="1.5"/>
+<text x="937.0" y="1105.12" text-anchor="middle" font-family="DejaVu Sans" font-size="16" font-weight="700" fill="#182D44">Jaeger</text>
+<text x="937.0" y="1122.12" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#182D44">:4318 OTLP · :16686 UI</text>
+<rect x="1370" y="1123" width="246" height="74" rx="10" fill="#F1F5F9" stroke="#8A9DB1" stroke-width="1.5"/>
+<text x="1493.0" y="1156.76" text-anchor="middle" font-family="DejaVu Sans" font-size="18" font-weight="700" fill="#182D44">Grafana</text>
+<text x="1493.0" y="1174.76" text-anchor="middle" font-family="DejaVu Sans" font-size="13" font-weight="400" fill="#182D44">:3000 · дашборды и Explore</text>
+<rect x="599.5" y="1057" width="155" height="17" rx="3" fill="#FFFFFF"/>
+<text x="677" y="1069" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#486888">Спаны · OTLP/HTTP</text>
+<rect x="546.0" y="1149" width="44" height="17" rx="3" fill="#FFFFFF"/>
+<text x="568" y="1161" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#486888">Push</text>
+<rect x="1192.0" y="1124" width="70" height="17" rx="3" fill="#FFFFFF"/>
+<text x="1227" y="1136" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#486888">PromQL</text>
+<rect x="1063.0" y="1088" width="66" height="17" rx="3" fill="#FFFFFF"/>
+<text x="1096" y="1100" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#486888">Трейсы</text>
+<rect x="1121.0" y="1154" width="60" height="17" rx="3" fill="#FFFFFF"/>
+<text x="1151" y="1166" text-anchor="middle" font-family="DejaVu Sans" font-size="12" font-weight="400" fill="#486888">LogQL</text>
+</svg>

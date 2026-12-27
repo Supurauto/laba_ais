@@ -1,7 +1,10 @@
 import json
 import logging
+import os
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from random import sample
 from threading import Event, Thread
 from typing import Annotated
 from uuid import uuid4
@@ -9,7 +12,7 @@ from uuid import uuid4
 import httpx
 from fastapi import FastAPI, Header, HTTPException, Request
 from opentelemetry import propagate
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from json_logging import configure_json_logging
 from metrics import observe_metrics
@@ -23,6 +26,7 @@ logger = logging.getLogger(__name__)
 DATABASE_PATH = "/data/subscriptions.db"
 CATALOG_URL = "http://nginx:8080/api/catalog/products"
 TOPIC = "subscription-events"
+TEST_MODE = os.getenv("SUBSCRIPTION_TEST_MODE", "false").lower() == "true"
 UserId = Annotated[int, Header(alias="X-User-Id", gt=0)]
 SUBSCRIPTION_FIELDS = """
     id, product_id AS productId, quantity, interval_days AS intervalDays,
@@ -31,30 +35,52 @@ SUBSCRIPTION_FIELDS = """
 
 
 class CreateSubscription(BaseModel):
-    productId: int = Field(gt=0)
+    model_config = ConfigDict(extra="forbid")
+
     quantity: int = Field(gt=0)
     intervalDays: int = Field(ge=1, le=365)
-    simulatePaymentFailure: bool = False
+
+
+SUBSCRIPTIONS_SCHEMA = """
+    CREATE TABLE IF NOT EXISTS subscriptions (
+        id TEXT PRIMARY KEY,
+        user_id INTEGER NOT NULL,
+        product_id INTEGER,
+        quantity INTEGER NOT NULL,
+        interval_days INTEGER NOT NULL,
+        status TEXT NOT NULL,
+        next_order_at TEXT NOT NULL,
+        simulate_payment_failure INTEGER NOT NULL DEFAULT 0
+    )
+"""
 
 
 def initialize_database():
     with database(DATABASE_PATH) as connection:
-        connection.execute("""
-            CREATE TABLE IF NOT EXISTS subscriptions (
-                id TEXT PRIMARY KEY,
-                user_id INTEGER NOT NULL,
-                product_id INTEGER NOT NULL,
-                quantity INTEGER NOT NULL,
-                interval_days INTEGER NOT NULL,
-                status TEXT NOT NULL,
-                next_order_at TEXT NOT NULL,
-                simulate_payment_failure INTEGER NOT NULL DEFAULT 0
-            )
-        """)
+        connection.execute("BEGIN IMMEDIATE")
+        connection.execute(SUBSCRIPTIONS_SCHEMA)
         columns = {
-            row["name"] for row in connection.execute("PRAGMA table_info(subscriptions)")
+            row["name"]: row for row in connection.execute("PRAGMA table_info(subscriptions)")
         }
-        if "simulate_payment_failure" not in columns:
+        if columns["product_id"]["notnull"]:
+            # Preserve the selected book of existing subscriptions.
+            connection.execute("ALTER TABLE subscriptions RENAME TO subscriptions_legacy")
+            connection.execute(SUBSCRIPTIONS_SCHEMA)
+            failure_column = (
+                "simulate_payment_failure"
+                if "simulate_payment_failure" in columns else "0"
+            )
+            connection.execute(f"""
+                INSERT INTO subscriptions (
+                    id, user_id, product_id, quantity, interval_days,
+                    status, next_order_at, simulate_payment_failure
+                )
+                SELECT id, user_id, product_id, quantity, interval_days,
+                       status, next_order_at, {failure_column}
+                FROM subscriptions_legacy
+            """)
+            connection.execute("DROP TABLE subscriptions_legacy")
+        elif "simulate_payment_failure" not in columns:
             connection.execute("""
                 ALTER TABLE subscriptions
                 ADD COLUMN simulate_payment_failure INTEGER NOT NULL DEFAULT 0
@@ -72,11 +98,11 @@ def initialize_database():
         """)
 
 
-def fetch_product(client, product_id):
+def catalog_request(client, url, params=None):
     headers = {}
     propagate.inject(headers)
     try:
-        response = client.get(f"{CATALOG_URL}/{product_id}", headers=headers)
+        response = client.get(url, params=params, headers=headers)
     except httpx.RequestError as exc:
         raise HTTPException(502, "Каталог недоступен") from exc
 
@@ -87,9 +113,60 @@ def fetch_product(client, product_id):
     return response.json()
 
 
+def catalog_books(client):
+    page_size = 100
+    books = {}
+    offset = 0
+    while True:
+        response = catalog_request(client, CATALOG_URL, {
+            "limit": page_size, "offset": offset,
+        })
+        page = response["products"]
+        for book in page:
+            books[book["id"]] = book
+        offset += len(page)
+        if len(page) < page_size or offset >= response["total"]:
+            return list(books.values())
+
+
+def require_enough_books(books, quantity):
+    if len(books) < quantity:
+        raise HTTPException(422, "В каталоге недостаточно разных книг для подписки")
+
+
+def select_books(subscription, client):
+    quantity = subscription["quantity"]
+    if subscription["product_id"] is not None:
+        book = catalog_request(client, f'{CATALOG_URL}/{subscription["product_id"]}')
+        return [{"productId": book["id"], "quantity": quantity, "unitPrice": book["price"]}]
+
+    books = catalog_books(client)
+    require_enough_books(books, quantity)
+    with database(DATABASE_PATH) as connection:
+        previous_cycle = connection.execute("""
+            SELECT event FROM subscription_cycles
+            WHERE subscription_id = ? ORDER BY due_at DESC LIMIT 1
+        """, (subscription["id"],)).fetchone()
+
+    previous_ids = set()
+    if previous_cycle:
+        previous_payload = json.loads(previous_cycle["event"])["payload"]
+        previous_ids = {item["productId"] for item in previous_payload.get("items", [])}
+
+    fresh = [book for book in books if book["id"] not in previous_ids]
+    repeated = [book for book in books if book["id"] in previous_ids]
+    chosen = sample(fresh, min(quantity, len(fresh)))
+    chosen += sample(repeated, quantity - len(chosen))
+    return [
+        {"productId": book["id"], "quantity": 1, "unitPrice": book["price"]}
+        for book in chosen
+    ]
+
+
 def schedule_cycle(subscription, client):
     with tracer.start_as_current_span("schedule_subscription_cycle"):
-        product = fetch_product(client, subscription["product_id"])
+        items = select_books(subscription, client)
+        total = sum(Decimal(str(item["unitPrice"])) * item["quantity"] for item in items)
         due_at = subscription["next_order_at"]
         next_order_at = (
             datetime.fromisoformat(due_at)
@@ -103,9 +180,8 @@ def schedule_cycle(subscription, client):
                 "subscriptionId": subscription["id"],
                 "cycleId": str(uuid4()),
                 "userId": subscription["user_id"],
-                "productId": subscription["product_id"],
-                "quantity": subscription["quantity"],
-                "totalAmount": round(product["price"] * subscription["quantity"], 2),
+                "items": items,
+                "totalAmount": float(round(total, 2)),
                 "simulatePaymentFailure": bool(subscription["simulate_payment_failure"]),
             },
         }
@@ -193,22 +269,27 @@ def health():
 
 
 @app.post("/api/subscriptions", status_code=201)
-def create_subscription(data: CreateSubscription, request: Request, user_id: UserId):
-    fetch_product(request.app.state.catalog_client, data.productId)
+def create_subscription(
+    data: CreateSubscription, request: Request, user_id: UserId,
+    simulatePaymentFailure: bool = False,
+):
+    if simulatePaymentFailure and not TEST_MODE:
+        raise HTTPException(403, "Тестовый отказ оплаты отключён")
+    require_enough_books(catalog_books(request.app.state.catalog_client), data.quantity)
     subscription_id = str(uuid4())
     next_order_at = datetime.now(timezone.utc).isoformat()
     with database(DATABASE_PATH) as connection:
         connection.execute("""
             INSERT INTO subscriptions (
-                id, user_id, product_id, quantity, interval_days,
+                id, user_id, quantity, interval_days,
                 status, next_order_at, simulate_payment_failure
-            ) VALUES (?, ?, ?, ?, ?, 'ACTIVE', ?, ?)
+            ) VALUES (?, ?, ?, ?, 'ACTIVE', ?, ?)
         """, (
-            subscription_id, user_id, data.productId, data.quantity,
-            data.intervalDays, next_order_at, data.simulatePaymentFailure,
+            subscription_id, user_id, data.quantity,
+            data.intervalDays, next_order_at, simulatePaymentFailure,
         ))
     return {
-        "id": subscription_id, "productId": data.productId,
+        "id": subscription_id,
         "quantity": data.quantity, "intervalDays": data.intervalDays,
         "status": "ACTIVE", "nextOrderAt": next_order_at,
     }
@@ -221,7 +302,7 @@ def list_subscriptions(user_id: UserId):
             f"SELECT {SUBSCRIPTION_FIELDS} FROM subscriptions WHERE user_id = ? ORDER BY id",
             (user_id,),
         ).fetchall()
-    return [dict(row) for row in rows]
+    return [{key: value for key, value in dict(row).items() if value is not None} for row in rows]
 
 
 @app.post("/api/subscriptions/{subscription_id}/cancel")
