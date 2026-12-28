@@ -337,7 +337,6 @@ services:
       dockerfile: api_gateway/Dockerfile
     environment:
       JWT_SECRET: ${JWT_SECRET:?Укажите JWT_SECRET в .env}
-      GATEWAY_GENERAL_LIMIT: ${GATEWAY_GENERAL_LIMIT:-100}
     depends_on:
       auth:
         condition: service_healthy

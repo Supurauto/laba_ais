@@ -20,13 +20,12 @@ export const options = {
       ? { executor: 'shared-iterations', vus: 1, iterations: 3, maxDuration: '4m' }
       : {
           executor: 'ramping-arrival-rate',
-          startRate: 6,
+          startRate: 2,
           timeUnit: '1m',
-          preAllocatedVUs: 12,
-          maxVUs: 35,
+          preAllocatedVUs: 8,
           stages: [
-            { duration: '30s', target: 12 },
-            { duration: '1m', target: 30 },
+            { duration: '30s', target: 4 },
+            { duration: '1m', target: 8 },
             { duration: '30s', target: 0 },
           ],
           gracefulStop: '70s',

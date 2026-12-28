@@ -23,9 +23,7 @@ if len(SECRET_KEY.encode("utf-8")) < 32:
 
 
 WINDOW_SECONDS = 15 * 60
-GENERAL_LIMIT = int(os.getenv("GATEWAY_GENERAL_LIMIT", "100"))
-if GENERAL_LIMIT < 1:
-    raise RuntimeError("GATEWAY_GENERAL_LIMIT должен быть положительным числом")
+GENERAL_LIMIT = 100
 LOGIN_LIMIT = 5
 
 buckets = {}
