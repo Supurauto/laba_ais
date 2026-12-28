@@ -88,12 +88,45 @@ function itemKey(items) {
   return items.map(({ productId, quantity }) => `${productId}:${quantity}`).sort().join(',');
 }
 
+function verifyDelivery(id, requestHeaders, deadline) {
+  const cycle = waitFor(`/api/subscriptions/${id}/cycles`, requestHeaders, 'poll subscription cycles',
+    deadline, (cycles) => cycles.find((entry) => entry.published));
+  const event = cycle && cycle.event;
+  const payload = event && event.payload;
+  if (!check(payload, {
+    'cycle published with two distinct books': (value) =>
+      event && event.eventType === 'SubscriptionCycleDue' && event.orderId &&
+      value && value.subscriptionId === id && Array.isArray(value.items) &&
+      value.items.length === quantity && value.items.every((item) => item.quantity === 1) &&
+      new Set(value.items.map((item) => item.productId)).size === quantity,
+  })) {
+    return false;
+  }
+
+  const orderId = event.orderId;
+  const order = waitFor(`/orders/${orderId}`, requestHeaders, 'poll order', deadline,
+    (value) => ['CONFIRMED', 'CANCELLED'].includes(value.status) && value, true);
+  if (!check(order, {
+    'order confirmed with the published items and total': (value) =>
+      value && value.status === 'CONFIRMED' && value.subscriptionId === id &&
+      value.cycleId === payload.cycleId && Array.isArray(value.items) &&
+      itemKey(value.items) === itemKey(payload.items) && value.totalAmount === payload.totalAmount,
+  })) {
+    return false;
+  }
+
+  const delivery = waitFor(`/api/deliveries/${orderId}`, requestHeaders, 'poll delivery', deadline,
+    (value) => value.status === 'CREATED' && value.trackingNumber && value, true);
+  return check(delivery, { 'delivery created for the order': (value) => value && value.orderId === orderId });
+}
+
 export default function ({ headers: requestHeaders }) {
   const start = Date.now();
   const deadline = start + cycleTimeoutMs;
   let id;
   let success = false;
 
+  // Keep early returns in verifyDelivery to avoid the Sobek panic tracked in grafana/k6#5713.
   try {
     const response = request(
       'POST', '/api/subscriptions', { quantity, intervalDays: 30 },
@@ -101,42 +134,13 @@ export default function ({ headers: requestHeaders }) {
     );
     const subscription = response.status === 201 ? response.json() : null;
     id = subscription && subscription.id;
-    if (!check(subscription, { 'subscription created and active': (value) => id && value.status === 'ACTIVE' })) {
-      return;
-    }
-
-    const cycle = waitFor(`/api/subscriptions/${id}/cycles`, requestHeaders, 'poll subscription cycles',
-      deadline, (cycles) => cycles.find((entry) => entry.published));
-    const event = cycle && cycle.event;
-    const payload = event && event.payload;
-    if (!check(payload, {
-      'cycle published with two distinct books': (value) =>
-        event && event.eventType === 'SubscriptionCycleDue' && event.orderId &&
-        value && value.subscriptionId === id && Array.isArray(value.items) &&
-        value.items.length === quantity && value.items.every((item) => item.quantity === 1) &&
-        new Set(value.items.map((item) => item.productId)).size === quantity,
-    })) {
-      return;
-    }
-
-    const orderId = event.orderId;
-    const order = waitFor(`/orders/${orderId}`, requestHeaders, 'poll order', deadline,
-      (value) => ['CONFIRMED', 'CANCELLED'].includes(value.status) && value, true);
-    if (!check(order, {
-      'order confirmed with the published items and total': (value) =>
-        value && value.status === 'CONFIRMED' && value.subscriptionId === id &&
-        value.cycleId === payload.cycleId && Array.isArray(value.items) &&
-        itemKey(value.items) === itemKey(payload.items) && value.totalAmount === payload.totalAmount,
-    })) {
-      return;
-    }
-
-    const delivery = waitFor(`/api/deliveries/${orderId}`, requestHeaders, 'poll delivery', deadline,
-      (value) => value.status === 'CREATED' && value.trackingNumber && value, true);
-    if (check(delivery, { 'delivery created for the order': (value) => value && value.orderId === orderId })) {
+    const active = check(Boolean(id && subscription.status === 'ACTIVE'), {
+      'subscription created and active': (value) => value,
+    });
+    success = active && verifyDelivery(id, requestHeaders, deadline);
+    if (success) {
       cycleDuration.add(Date.now() - start);
       delivered.add(1);
-      success = true;
     }
   } finally {
     cycleSuccess.add(success);
