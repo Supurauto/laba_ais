@@ -2,3 +2,5 @@
 __pycache__/
 *.pyc
 !.env.example
+/tests/k6-subscription.html
+/tests/k6-subscription-quick.html
